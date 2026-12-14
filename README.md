@@ -1,98 +1,92 @@
 # Wazuh Attack Lab
 
-A self-hosted, fully local attack/defense training lab. Spin up intentionally
-vulnerable targets, attack them from Kali, and watch the detections fire in
-Wazuh. Every scenario is a reproducible "attack → log → detect → learn" loop.
+[![Hits](https://hits.sh/github.com/chojuninengu/wazuh-attack-lab.svg?label=Visitors&color=0055a5)](https://hits.sh/github.com/chojuninengu/wazuh-attack-lab)
+[![Wazuh](https://img.shields.io/badge/Wazuh-4.14.11-00a9e0?logo=wazuh&logoColor=white)](https://wazuh.com/)
+[![YARA-X](https://img.shields.io/badge/YARA--X-1.25.0-orange)](https://github.com/VirusTotal/yara-x)
+[![Stack](https://img.shields.io/badge/Lab-VirtualBox%20%7C%20Vagrant%20%7C%20Ansible-blue)](#architecture)
+[![Network](https://img.shields.io/badge/Network-Isolated%20Host--Only-red)](#ground-rules)
 
-**Everything here runs on an isolated, host-only virtual network. Nothing in
-this repo is meant to be pointed at the public internet or any system you
-don't own.**
+A self-hosted, fully local attack/defense training lab. Spin up intentionally
+vulnerable targets, attack them from Kali Linux, and watch the detections fire
+in Wazuh. Every scenario closes the loop:
+
+**Attack -> Log -> Detect -> Explain**
+
+> **Safety first:** Everything here runs on an isolated, host-only virtual
+> network (`192.168.56.0/24`). Nothing in this repository is meant to be pointed
+> at the public internet or any system you do not own.
+
+---
 
 ## Why this exists
 
-Most "learn to hack" resources either stop at "here's how to exploit X" or
-stop at "here's how to write a SIEM rule" - they rarely close the loop. This
-repo is the loop: attack a real (but sandboxed) vulnerability, confirm Wazuh
-actually caught it, and read the rule that caught it.
+Most "learn to hack" resources stop at *"here is how to exploit X"* and most
+blue-team tutorials stop at *"here is how to write a SIEM rule"* - they rarely
+connect the two. This lab lets you run a real (sandboxed) attack, trace the
+exact log line it generated, see the Wazuh alert fire, and read or tune the rule
+that caught it.
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────┐
-│  VirtualBox Host-Only Network (192.168.56.0/24)  │
-│                                                   │
-│   ┌───────────┐   ┌───────────┐   ┌───────────┐  │
-│   │   Kali    │──▶│  Target   │   │  Wazuh    │  │
-│   │ (attacker)│   │  VM(s)    │──▶│  Manager  │  │
-│   └───────────┘   └───────────┘   └───────────┘  │
-│                                                   │
-└─────────────────────────────────────────────────┘
++-------------------------------------------------------+
+|   VirtualBox Host-Only Network (192.168.56.0/24)      |
+|                                                       |
+|   +-------------+    +-------------+    +----------+  |
+|   |    Kali     |--->|   Target    |--->|  Wazuh   |  |
+|   | 192.168.56.10    | .20 - .30   |    |192.168.56.5 |
+|   +-------------+    +-------------+    +----------+  |
++-------------------------------------------------------+
 ```
 
-- **Kali** - attacker box (nmap, Metasploit, Burp Suite, sqlmap, etc.)
-- **Target VMs** - one per scenario: Metasploitable2/3, DVWA, Juice Shop,
-  Vulhub containers (reproducing specific CVEs in a sandboxed, disposable way)
-- **Wazuh Manager** - you likely already have a Helm/K8s deployment of this;
-  a lightweight Docker-based manager is also provided for a pure-VirtualBox
-  setup (`ansible/wazuh-manager.yml`)
+- **Kali (`192.168.56.10`)** - Attacker VM (`nmap`, `hydra`, `sqlmap`, `curl`, Metasploit).
+- **Target VMs (`192.168.56.20` - `.30`)** - Vulnerable-by-design targets (DVWA, Juice Shop, Vulhub CVEs, Samba, Redis, Linux privesc) + the hardened Defender Stack.
+- **Wazuh Manager (`192.168.56.5`)** - Docker single-node Wazuh `v4.14.11` stack (`ansible/wazuh-manager.yml`), or point agents at your own Helm/K8s Wazuh manager via `-e wazuh_manager_ip=<ip>`.
 
-Every target VM gets the Wazuh agent installed via Ansible, so every
-exploit you run produces logs that flow back to a central dashboard.
+Every target VM gets `wazuh-agent` installed via [ansible/wazuh-agent.yml](ansible/wazuh-agent.yml) so all attack telemetry flows back to the central dashboard at `https://192.168.56.5:443` (`admin` / `SecretPassword`).
+
+---
 
 ## Quick start
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/chojuninengu/wazuh-attack-lab.git
 cd wazuh-attack-lab
+
+# 1. Start Kali + Wazuh Manager (v4.14.11)
 vagrant up kali wazuh-manager
+
+# 2. Spin up Scenario 01 and enroll its Wazuh agent
 cd scenarios/01-ssh-bruteforce
 vagrant up
-ansible-playbook -i inventory.ini ../../ansible/wazuh-agent.yml -e wazuh_manager_ip=192.168.56.5
+ansible-playbook -i inventory.ini ../../ansible/wazuh-agent.yml \
+  -e wazuh_manager_ip=192.168.56.5
 ```
 
-Then open each scenario's `README.md` for the attack walkthrough.
+Then follow each scenario's `README.md` for copy-pasteable attack commands, expected outputs, and Wazuh rule verification.
 
-## Scenario index
+---
 
-The full catalog - 100 outlined scenarios across web, network, AD,
-privesc, detection engineering, malware analysis, binary exploitation,
-forensics, mobile, and cloud - lives in `docs/scenario-index.md`. Not all
-100 are built yet; each entry is either `[built]` (a complete folder
-under `scenarios/`) or an open idea ready to be claimed.
+## Built labs & scenarios
 
-New to the repo? Start with `LEARNING_PATH.md` for a suggested order
-instead of jumping in at random.
+| # | Scenario | Target IP | Primary Detection | Status |
+|---|---|---|---|---|
+| 01 | [SSH Brute-Force](scenarios/01-ssh-bruteforce/README.md) | `192.168.56.20` | Rules `5503`, `5760`, `5712`, `100100`/`100101` | Verified |
+| 02 | [DVWA SQL Injection](scenarios/02-dvwa-sqli/README.md) | `192.168.56.21` | Rules `31103`, `100300` (lvl 12), `100301` (lvl 13) | Verified |
+| 71 | [Defender Stack (EICAR + YARA-X)](defender-stack/README.md) | `192.168.56.30` | FIM + YARA-X `v1.25.0` + Quarantine (`100200` lvl 15) | Verified |
 
-## Verification status
+See [docs/scenario-index.md](docs/scenario-index.md) for the full 100-scenario catalog and [LEARNING_PATH.md](LEARNING_PATH.md) for a guided curriculum.
 
-Every built scenario carries a status badge (🟢 verified / 🟡
-needs-retest / 🔴 broken / ⚪ unverified) tracked in
-`docs/scenario-index.md`. See `TESTING.md` for what verification means
-and how to become a tester.
+---
 
-## Working with AI coding agents on this repo
+## Verification & Contributing
 
-`AGENTS.md` briefs any AI agent (Claude Code, Copilot, Cursor, etc.) on
-this repo's conventions, the research-before-writing requirement for any
-command or CVE reference, and the non-negotiable guardrails (isolated
-network only, vulnerable-by-design targets only). `CLAUDE.md` is a thin
-pointer to the same file for Claude Code's legacy lookup.
+- **Verification badges:** Every built scenario is tracked in [docs/scenario-index.md](docs/scenario-index.md) per [TESTING.md](TESTING.md).
+- **Contributing:** See [CONTRIBUTING.md](CONTRIBUTING.md) for the scenario folder template and [CONTRIBUTORS.md](CONTRIBUTORS.md) to credit yourself as an author or tester.
+- **AI Agent Guardrails:** [AGENTS.md](AGENTS.md) (imported by [CLAUDE.md](CLAUDE.md)) enforces isolated-network-only and vulnerable-by-design-only rules.
 
 ## Ground rules
 
-1. **Isolated network only.** Host-only or internal VirtualBox network,
-   never bridged.
-2. **Vulnerable-by-design targets only.** Metasploitable, DVWA, Juice Shop,
-   Vulhub (reproduces specific CVEs in disposable containers) - never live
-   malware samples or real-world C2 frameworks pulled from the wild.
-3. **Every scenario must produce a Wazuh detection.** If an attack doesn't
-   generate a log Wazuh can alert on, the scenario isn't done - add the
-   missing log source or custom decoder/rule.
-
-## Contributing
-
-See `CONTRIBUTING.md`. Each new scenario needs: a Vagrantfile (or Vulhub
-compose reference), an Ansible playbook, a README with attack steps, and a
-Wazuh rule (new or confirmed-existing) that fires on it. See
-`TESTING.md` for how a scenario gets verified, and `CONTRIBUTORS.md` to
-credit yourself as an author or tester.
+1. **Isolated network only.** Host-only or internal VirtualBox network, never bridged.
+2. **Vulnerable-by-design targets only.** Metasploitable, DVWA, Juice Shop, Vulhub, or equivalent - never live malware samples or real-world C2 frameworks.
+3. **Every scenario must produce a Wazuh detection.** If an attack does not generate a log Wazuh can alert on, add the missing log source or custom rule.
