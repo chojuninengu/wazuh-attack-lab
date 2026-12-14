@@ -13,5 +13,9 @@ Vagrant.configure("2") do |config|
       vb.cpus = 2
       vb.name = "lab-defender"
     end
+    d.vm.provision "shell", inline: <<-SHELL
+      sed -i 's/^DNSSEC=yes/DNSSEC=no/' /etc/systemd/resolved.conf
+      systemctl restart systemd-resolved
+    SHELL
   end
 end

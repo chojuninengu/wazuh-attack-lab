@@ -8,7 +8,7 @@
   become: true
   vars:
     wazuh_manager_ip: "192.168.56.5"   # override with -e if using your own manager
-    wazuh_agent_version: "4.9"
+    wazuh_agent_version: "4.14"
 
   tasks:
     - name: Add Wazuh GPG key

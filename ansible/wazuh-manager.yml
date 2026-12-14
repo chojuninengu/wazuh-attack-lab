@@ -27,7 +27,7 @@
       git:
         repo: https://github.com/wazuh/wazuh-docker.git
         dest: /opt/wazuh-docker
-        version: v4.9.0
+        version: v4.14.11
         depth: 1
 
     - name: Generate certificates

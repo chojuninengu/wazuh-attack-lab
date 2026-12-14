@@ -16,6 +16,9 @@ Vagrant.configure("2") do |config|
       vb.cpus = 2
       vb.name = "lab-kali-attacker"
     end
+    kali.vm.provision "shell", inline: <<-SHELL
+      [ -f /usr/share/wordlists/rockyou.txt.gz ] && [ ! -f /usr/share/wordlists/rockyou.txt ] && gunzip -k /usr/share/wordlists/rockyou.txt.gz || true
+    SHELL
   end
 
   config.vm.define "wazuh-manager" do |wz|
@@ -27,6 +30,10 @@ Vagrant.configure("2") do |config|
       vb.cpus = 2
       vb.name = "lab-wazuh-manager"
     end
+    wz.vm.provision "shell", inline: <<-SHELL
+      sed -i 's/^DNSSEC=yes/DNSSEC=no/' /etc/systemd/resolved.conf
+      systemctl restart systemd-resolved
+    SHELL
     wz.vm.provision "ansible" do |ansible|
       ansible.playbook = "ansible/wazuh-manager.yml"
     end
