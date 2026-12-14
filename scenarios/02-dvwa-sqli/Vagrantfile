@@ -16,7 +16,9 @@ Vagrant.configure("2") do |config|
       apt-get update
       apt-get install -y docker.io
       systemctl enable --now docker
-      docker run -d --name dvwa -p 80:80 vulnerables/web-dvwa
+      mkdir -p /var/log/dvwa-apache
+      chmod 755 /var/log/dvwa-apache
+      docker run -d --name dvwa -p 80:80 -v /var/log/dvwa-apache:/var/log/apache2 vulnerables/web-dvwa
     SHELL
   end
 end
