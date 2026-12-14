@@ -163,6 +163,14 @@ kits.
 100. IAM privilege escalation simulation in a local LocalStack (mock
      AWS) environment - no real cloud account touched
 
+## Curated Beginner Additions (Vulhub, Active Response & Sysmon)
+
+101. Jenkins CLI Arbitrary File Read (CVE-2024-23897, Vulhub `jenkins/CVE-2024-23897`)
+102. Apache Tomcat HTTP PUT Arbitrary File Upload RCE (CVE-2017-12615, Vulhub `tomcat/CVE-2017-12615`)
+103. Redis Lua Sandbox Escape (CVE-2022-0543, Vulhub `redis/CVE-2022-0543`)
+104. SSH Brute-Force + Wazuh `firewall-drop` Active Response (auto-ban attacker IP via `iptables` after 5 failures)
+105. Windows Endpoint + Microsoft Sysmon + PowerShell LOLBin (`Invoke-WebRequest`) detection in Wazuh
+
 ---
 
 To claim one: open an issue titled `scenario: NN - name`, reference this
