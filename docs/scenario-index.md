@@ -12,13 +12,13 @@ kits.
 ## Web application (OWASP Top 10 coverage)
 
 1. 🟢 `[built]` SQL injection - DVWA low security
-2. Stored XSS - DVWA / Juice Shop
+2. ⚪ `[built]` Stored XSS - DVWA / Juice Shop (`scenarios/06-dvwa-xss`)
 3. Reflected XSS - bWAPP
 4. CSRF - DVWA password change form
-5. Broken authentication - Juice Shop login bypass
+5. ⚪ `[built]` Broken authentication - Juice Shop login bypass (`scenarios/05-juiceshop-web`)
 6. IDOR (Insecure Direct Object Reference) - Juice Shop basket access
-7. File upload RCE - DVWA unrestricted upload module
-8. Command injection - DVWA "exec" module
+7. ⚪ `[built]` File upload RCE - DVWA unrestricted upload module (`scenarios/08-dvwa-file-upload`)
+8. ⚪ `[built]` Command injection - DVWA "exec" module (`scenarios/07-dvwa-cmd-injection`)
 9. XML External Entity (XXE) - Juice Shop
 10. Server-Side Request Forgery (SSRF) - bWAPP
 11. Insecure deserialization - Vulhub (e.g. Fastjson CVEs)
@@ -34,7 +34,7 @@ kits.
 
 ## Known CVE reproduction (via Vulhub)
 
-21. Log4Shell (CVE-2021-44228)
+21. ⚪ `[built]` Log4Shell (CVE-2021-44228) (`scenarios/03-vulhub-log4shell`)
 22. Spring4Shell (CVE-2022-22965)
 23. Drupalgeddon2 (CVE-2018-7600)
 24. Struts2 RCE (CVE-2017-5638, the Equifax-class vuln)
@@ -53,11 +53,11 @@ kits.
 ## Network service exploitation
 
 36. 🟢 `[built]` SSH brute-force - Metasploitable2
-37. SMB / EternalBlue-class (MS17-010) - Metasploitable2 or Windows eval VM
+37. ⚪ `[built]` SMB / EternalBlue-class (MS17-010) - Metasploitable2 or Samba (`scenarios/04-metasploitable-smb`)
 38. FTP anonymous access + backdoor (vsftpd 2.3.4) - Metasploitable2
 39. Telnet weak creds - Metasploitable2
 40. SNMP community string enumeration
-41. Redis unauthenticated access → RCE via module load (Vulhub)
+41. ⚪ `[built]` Redis unauthenticated access → RCE / config abuse (`scenarios/09-redis-unauth`)
 42. MySQL weak/default creds - Metasploitable2
 43. NFS misconfigured share enumeration
 44. RDP brute-force (Windows eval VM)
@@ -70,7 +70,7 @@ kits.
 
 ## Privilege escalation / post-exploitation
 
-51. Linux SUID binary abuse (GTFOBins-style, on Metasploitable2)
+51. ⚪ `[built]` Linux SUID binary abuse (GTFOBins-style, `scenarios/10-suid-privesc`)
 52. Cron job privilege escalation
 53. Sudo misconfiguration escalation (`sudo -l` abuse)
 54. Credential harvesting from world-readable config files

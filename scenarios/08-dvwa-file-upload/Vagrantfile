@@ -1,0 +1,28 @@
+# -*- mode: ruby -*-
+# Target: DVWA in Docker with uploads & Apache logs mounted at .27
+
+Vagrant.configure("2") do |config|
+  config.vm.define "dvwa-upload-host" do |d|
+    d.vm.box = "generic/ubuntu2204"
+    d.vm.hostname = "dvwa-upload-target"
+    d.vm.network "private_network", ip: "192.168.56.27"
+    d.vm.provider "virtualbox" do |vb|
+      vb.memory = 2048
+      vb.name = "lab-dvwa-upload-host"
+    end
+    d.vm.provision "shell", inline: <<-SHELL
+      sed -i 's/^DNSSEC=yes/DNSSEC=no/' /etc/systemd/resolved.conf
+      systemctl restart systemd-resolved
+      apt-get update
+      apt-get install -y docker.io
+      systemctl enable --now docker
+      mkdir -p /var/log/dvwa-apache /var/www/dvwa-uploads
+      chmod 777 /var/www/dvwa-uploads
+      chmod 755 /var/log/dvwa-apache
+      docker run -d --name dvwa -p 80:80 \
+        -v /var/log/dvwa-apache:/var/log/apache2 \
+        -v /var/www/dvwa-uploads:/var/www/html/hackable/uploads \
+        vulnerables/web-dvwa
+    SHELL
+  end
+end

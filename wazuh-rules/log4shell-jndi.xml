@@ -1,0 +1,16 @@
+<!--
+  Custom rule: detects Log4Shell (CVE-2021-44228) JNDI lookup payloads
+  in application logs (e.g. Apache Solr /var/log/solr/solr.log).
+-->
+<group name="local,web,log4shell,exploit,">
+
+  <rule id="100400" level="14">
+    <regex type="pcre2">\$\{jndi:(ldap|ldaps|rmi|dns|iiop|nis|nds|corba|http):</regex>
+    <description>Log4Shell (CVE-2021-44228) JNDI lookup attempt detected</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>attack,exploit,cve_2021_44228,</group>
+  </rule>
+
+</group>

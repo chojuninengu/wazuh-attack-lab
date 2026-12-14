@@ -71,9 +71,17 @@ Then follow each scenario's `README.md` for copy-pasteable attack commands, expe
 
 | # | Scenario | Target IP | Primary Detection | Status |
 |---|---|---|---|---|
-| 01 | [SSH Brute-Force](scenarios/01-ssh-bruteforce/README.md) | `192.168.56.20` | Rules `5503`, `5760`, `5712`, `100100`/`100101` | Verified |
-| 02 | [DVWA SQL Injection](scenarios/02-dvwa-sqli/README.md) | `192.168.56.21` | Rules `31103`, `100300` (lvl 12), `100301` (lvl 13) | Verified |
-| 71 | [Defender Stack (EICAR + YARA-X)](defender-stack/README.md) | `192.168.56.30` | FIM + YARA-X `v1.25.0` + Quarantine (`100200` lvl 15) | Verified |
+| 01 | [SSH Brute-Force](scenarios/01-ssh-bruteforce/README.md) | `192.168.56.20` | Rules `5503`, `5760`, `5712`, `100100`/`100101` | 🟢 Verified |
+| 02 | [DVWA SQL Injection](scenarios/02-dvwa-sqli/README.md) | `192.168.56.21` | Rules `31103`, `100300` (lvl 12), `100301` (lvl 13) | 🟢 Verified |
+| 03 | [Log4Shell (CVE-2021-44228)](scenarios/03-vulhub-log4shell/README.md) | `192.168.56.22` | Rule `100400` (lvl 14, JNDI lookup) | ⚪ Unverified |
+| 04 | [SMB Enumeration & Weak Creds](scenarios/04-metasploitable-smb/README.md) | `192.168.56.23` | Samba + `journald` auth logs | ⚪ Unverified |
+| 05 | [OWASP Juice Shop Login Bypass](scenarios/05-juiceshop-web/README.md) | `192.168.56.24` | Rules `31103`, `100300` (Nginx proxy) | ⚪ Unverified |
+| 06 | [DVWA Reflected XSS](scenarios/06-dvwa-xss/README.md) | `192.168.56.25` | Rule `31105` (XSS attempt) | ⚪ Unverified |
+| 07 | [DVWA OS Command Injection](scenarios/07-dvwa-cmd-injection/README.md) | `192.168.56.26` | Rules `31104`, `100500` (lvl 12) | ⚪ Unverified |
+| 08 | [DVWA File Upload RCE](scenarios/08-dvwa-file-upload/README.md) | `192.168.56.27` | FIM rule `554` + Apache access log | ⚪ Unverified |
+| 09 | [Unauthenticated Redis Access](scenarios/09-redis-unauth/README.md) | `192.168.56.28` | SCA + syscollector + `redis-server.log` | ⚪ Unverified |
+| 10 | [Linux SUID Privilege Escalation](scenarios/10-suid-privesc/README.md) | `192.168.56.29` | `auditd` `80790` + rule `100600` (lvl 13) | ⚪ Unverified |
+| 71 | [Defender Stack (EICAR + YARA-X)](defender-stack/README.md) | `192.168.56.30` | FIM + YARA-X `v1.25.0` + Quarantine (`100200` lvl 15) | 🟢 Verified |
 
 See [docs/scenario-index.md](docs/scenario-index.md) for the full 100-scenario catalog and [LEARNING_PATH.md](LEARNING_PATH.md) for a guided curriculum.
 

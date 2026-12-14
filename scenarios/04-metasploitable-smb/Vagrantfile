@@ -1,0 +1,35 @@
+# -*- mode: ruby -*-
+# Target: Misconfigured Samba share + weak creds (msfadmin:msfadmin) at .23
+
+Vagrant.configure("2") do |config|
+  config.vm.define "smb-host" do |s|
+    s.vm.box = "generic/ubuntu2204"
+    s.vm.hostname = "smb-target"
+    s.vm.network "private_network", ip: "192.168.56.23"
+    s.vm.provider "virtualbox" do |vb|
+      vb.memory = 1024
+      vb.name = "lab-smb-host"
+    end
+    s.vm.provision "shell", inline: <<-SHELL
+      sed -i 's/^DNSSEC=yes/DNSSEC=no/' /etc/systemd/resolved.conf
+      systemctl restart systemd-resolved
+      apt-get update
+      apt-get install -y samba
+      id msfadmin &>/dev/null || useradd -m -s /bin/bash msfadmin
+      (echo "msfadmin"; echo "msfadmin") | smbpasswd -a -s msfadmin
+      mkdir -p /srv/samba/public
+      chmod 0777 /srv/samba/public
+      echo "FLAG{smb_anonymous_share_exposed}" > /srv/samba/public/secret-notes.txt
+      cat >> /etc/samba/smb.conf <<'EOF'
+
+[public]
+   path = /srv/samba/public
+   browseable = yes
+   writable = yes
+   guest ok = yes
+   read only = no
+EOF
+      systemctl restart smbd nmbd
+    SHELL
+  end
+end

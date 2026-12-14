@@ -1,0 +1,17 @@
+<!--
+  Custom rule: detects OS command injection payloads in web access logs.
+-->
+<group name="local,web,accesslog,attack,">
+
+  <rule id="100500" level="12">
+    <if_sid>31100,31104</if_sid>
+    <url>/vulnerabilities/exec/</url>
+    <regex type="pcre2">(;|\||%7C|%3B|%26%26).*(id|whoami|uname|cat|nc|bash|sh)</regex>
+    <description>OS command injection attempt detected in web request</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+    <group>command_injection,pci_dss_6.5,</group>
+  </rule>
+
+</group>

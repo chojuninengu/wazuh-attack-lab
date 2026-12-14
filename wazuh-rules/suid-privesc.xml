@@ -1,0 +1,17 @@
+<!--
+  Custom rule: detects SUID privilege escalation via auditd execve logs.
+-->
+<group name="local,audit,privesc,">
+
+  <rule id="100600" level="13">
+    <if_matched_group>audit</if_matched_group>
+    <match>root_exec</match>
+    <regex type="pcre2">/usr/bin/find|/bin/sh</regex>
+    <description>Potential SUID privilege escalation detected (auditd euid=0 execution)</description>
+    <mitre>
+      <id>T1548.001</id>
+    </mitre>
+    <group>privilege_escalation,gdpr_IV_35.7.d,</group>
+  </rule>
+
+</group>
