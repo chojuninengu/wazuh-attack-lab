@@ -171,6 +171,119 @@ kits.
 104. SSH Brute-Force + Wazuh `firewall-drop` Active Response (auto-ban attacker IP via `iptables` after 5 failures)
 105. Windows Endpoint + Microsoft Sysmon + PowerShell LOLBin (`Invoke-WebRequest`) detection in Wazuh
 
+## Web Security Academy & API Labs (PortSwigger / OWASP)
+
+106. CORS misconfiguration (arbitrary origin reflection + `Access-Control-Allow-Credentials: true`) - Juice Shop / Flask
+107. WebSockets Cross-Site WebSocket Hijacking (CSWSH) - Juice Shop / lab node app
+108. HTTP Host Header password reset poisoning - lab web app
+109. HTTP Request Smuggling (CL.TE / TE.CL) - Nginx + Gunicorn lab
+110. Server-Side Template Injection (SSTI) in Jinja2 - Vulhub `flask/ssti`
+111. Werkzeug debug console PIN / Flask cookie deserialization - Vulhub `flask/cookie-deserialization`
+112. NoSQL injection login bypass (`$ne` / `$gt` operator abuse) - Juice Shop / MongoDB lab
+113. Business logic flaw (negative quantity / price manipulation) - Juice Shop
+114. MFA brute-force / flawed 2FA verification bypass - Juice Shop / DVWA
+115. Password reset token predictability / weak reset flow - lab web app
+116. OAuth 2.0 redirect_uri validation bypass - local mock IdP lab
+117. DOM-based XSS via `location.hash` / `innerHTML` - Juice Shop
+118. Web Cache Poisoning via unkeyed `X-Forwarded-Host` header - Nginx + Varnish lab
+119. Web Cache Deception (appending `.css` to authenticated profile URL) - Nginx lab
+120. Mass Assignment privilege escalation (`role: admin` in JSON body) - Juice Shop
+121. API rate-limit bypass via `X-Forwarded-For` header spoofing - Juice Shop / Nginx
+122. Prototype Pollution in Node.js JSON merge - lab Express app
+123. XML / XPath injection in search filter - bWAPP
+124. Open Redirect chaining to phishing/OAuth token leak - bWAPP
+125. Subdomain / virtual-host enumeration with `ffuf` against local Nginx vhosts
+
+## Additional Vulhub CVE Reproductions
+
+126. Grafana Arbitrary File Read / Path Traversal (`CVE-2021-43798`) - Vulhub `grafana/CVE-2021-43798`
+127. Django `Trunc()` / `Extract()` SQL Injection (`CVE-2022-34265`) - Vulhub `django/CVE-2022-34265`
+128. Django 500 Debug Page XSS (`CVE-2017-12794`) - Vulhub `django/CVE-2017-12794`
+129. Django GeoDjango GIS SQL Injection (`CVE-2020-9402`) - Vulhub `django/CVE-2020-9402`
+130. Nginx + PHP-FPM FastCGI Parsing Vulnerability - Vulhub `nginx/nginx_parsing_vulnerability`
+131. Nginx Alias Path Traversal misconfiguration - Vulhub `nginx/insecure-configuration`
+132. Sonatype Nexus RCE via EL Injection (`CVE-2019-7238`) - Vulhub `nexus/CVE-2019-7238`
+133. Sonatype Nexus EL Injection (`CVE-2020-10199`) - Vulhub `nexus/CVE-2020-10199`
+134. Apache Struts2 S2-005 OGNL RCE (`CVE-2010-1870`) - Vulhub `struts2/s2-005`
+135. Jenkins Stapler / Groovy RCE (`CVE-2018-1000861`) - Vulhub `jenkins/CVE-2018-1000861`
+136. WordPress Plugin RCE (`pwnscriptum`) - Vulhub `wordpress/pwnscriptum`
+137. Apache HTTP Server Path Traversal & RCE (`CVE-2021-41773`) - Vulhub `httpd/CVE-2021-41773`
+138. Apache HTTP Server Path Traversal (`CVE-2021-42013`) - Vulhub `httpd/CVE-2021-42013`
+139. PHP CGI Argument Injection (`CVE-2012-1823`) - Vulhub `php/CVE-2012-1823`
+140. PHP-FPM Underflow RCE (`CVE-2019-11043`) - Vulhub `php/CVE-2019-11043`
+141. ImageMagick ImageTragick command injection (`CVE-2016-3714`) - Vulhub `imagemagick/CVE-2016-3714`
+142. Ghostscript Type Confusion / Sandbox Bypass (`CVE-2018-16509`) - Vulhub
+143. Apache ActiveMQ Deserialization / File Write (`CVE-2016-3088`) - Vulhub `activemq/CVE-2016-3088`
+144. Apache Shiro RememberMe Padding Oracle / Deserialization (`CVE-2016-4437`) - Vulhub `shiro/CVE-2016-4437`
+145. WebLogic XMLDecoder Deserialization RCE (`CVE-2017-10271`) - Vulhub `weblogic/CVE-2017-10271`
+146. Kibana Prototype Pollution RCE (`CVE-2019-7609`) - Vulhub `kibana/CVE-2019-7609`
+147. SaltStack Auth Bypass & RCE (`CVE-2020-11651`) - Vulhub `saltstack/CVE-2020-11651`
+148. F5 BIG-IP / Proxy-style iControl REST auth bypass lab pattern - Vulhub
+149. MiniIO / S3-compatible SSRF or misconfigured bucket policy - Vulhub
+150. PostgreSQL `COPY ... FROM PROGRAM` RCE via weak DB creds - Vulhub
+
+## SOC Analyst, DFIR & Blue Team Operations
+
+151. Alert triage workflow: pivoting from Wazuh alert to Suricata `eve.json` payload
+152. Suricata noise reduction: suppressing benign internal health-check false positives
+153. Writing custom Suricata signatures (`local.rules`) for custom lab HTTP user-agents
+154. Wazuh FIM tuning: ignoring noisy `/var/cache` & logrotate paths while watching `/etc`
+155. Detecting unauthorized `useradd` / `adduser` / `/etc/sudoers` edits in Wazuh
+156. Detecting SSH authorized_keys persistence (`~/.ssh/authorized_keys` FIM alert)
+157. Detecting systemd service persistence (`/etc/systemd/system/*.service` creation)
+158. Detecting reverse-shell spawns from web server (`www-data` -> `/bin/bash`) via `auditd`
+159. Detecting base64-encoded bash/curl one-liner execution (`T1059.004`) via `auditd`
+160. Detecting `/etc/ld.so.preload` rootkit-style library injection via Wazuh FIM
+161. Detecting anomalous outbound DNS queries (high-entropy subdomains) via Suricata + Wazuh
+162. Detecting ARP spoofing / MITM attempts on the host-only segment (`arpwatch` + Wazuh)
+163. Detecting Nmap SYN/FIN/Xmas port scans in Suricata `eve.json` -> Wazuh correlation
+164. Detecting `sqlmap` / `nikto` / `gobuster` User-Agent & 404-spike patterns in Apache/Nginx
+165. Linux `journald` / `/var/log/auth.log` deletion or `history -c` tampering detection
+166. Automated incident timeline reconstruction from Wazuh Indexer (`alerts.json`) + `tshark`
+167. Writing a SOC Incident Report (IoCs, MITRE ATT&CK mapping, containment, remediation)
+168. Wazuh SCA (Security Configuration Assessment) CIS benchmark remediation walkthrough
+169. Integrating ClamAV `clamdscan` on-demand + Wazuh Active Response for `/tmp` uploads
+170. Tuning YARA-X (`yr`) rulesets: benchmarking scan time & eliminating false positives
+
+## Linux & Network Hardening Labs (Purple Team)
+
+171. SSH hardening: disabling password auth, root login, and weak ciphers -> verifying via SCA
+172. `ufw` / `nftables` host firewall baseline: restricting lab ports & logging dropped packets
+173. `fail2ban` vs Wazuh Active Response (`firewall-drop`) comparison lab
+174. Securing Apache/Nginx headers (CSP, X-Frame-Options, HSTS) against DVWA/Juice Shop
+175. `auditd` rule engineering: monitoring `execve`, `ptrace`, and `/etc/passwd` writes
+176. AppArmor profile enforcement on a custom web service to block `/etc/shadow` reads
+177. Linux capability abuse (`CAP_SETUID` on `python3`) vs least-privilege remediation
+178. Cron job permission hardening (`/etc/cron.d`, `/var/spool/cron`) + FIM verification
+179. NFS `no_root_squash` misconfiguration exploitation -> remediation to `root_squash`
+180. PostgreSQL / MySQL network binding (`127.0.0.1` vs `0.0.0.0`) & TLS enforcement
+
+## Container, Kubernetes & Cloud-Adjacent Security
+
+181. Privileged Docker container (`--privileged`) host filesystem mount escape
+182. Docker `CAP_SYS_ADMIN` cgroup `release_agent` container escape (isolated lab VM)
+183. Malicious/vulnerable Dockerfile audit with `trivy` (`trivy image`) + SBOM generation
+184. Secret scanning in git history with `gitleaks` on a deliberately seeded lab repo
+185. Unauthenticated `kubelet` read-only port (`10255`) enumeration in `k3s` lab VM
+186. Over-privileged Kubernetes ServiceAccount (`cluster-admin` binding) abuse in `k3s`
+187. Pod Security Standards (`restricted` vs `privileged`) enforcement in local `k3s`
+188. Falco / Wazuh container runtime anomaly detection (shell spawned inside pod)
+189. LocalStack mock AWS IAM policy misconfiguration (`iam:PassRole` + `lambda:CreateFunction`)
+190. LocalStack mock S3 bucket public-access & CloudTrail-style log analysis in Wazuh
+
+## Forensics, Memory & Binary Basics (Safe Lab Artifacts)
+
+191. Linux live-response triage: collecting `ps`, `ss`, `lsof`, `/proc/<pid>/exe` from a compromised lab VM
+192. Extracting an uploaded PHP webshell & attacker IP from a recorded HTTP PCAP
+193. Reassembling an exfiltrated file from HTTP/FTP streams in Wireshark (`Follow TCP Stream`)
+194. Detecting ICMP tunneling (ping data exfiltration) in a lab PCAP + Suricata
+195. Memory dump acquisition (`LiME` / `avml`) on an isolated Ubuntu lab VM
+196. Analyzing a lab Linux memory dump with Volatility 3 (`linux.pslist`, `linux.bash`)
+197. ELF binary static triage (`file`, `strings`, `readelf`, `objdump`) on a benign lab binary
+198. Writing a YARA-X rule from extracted `strings` and hex byte patterns of a toy binary
+199. Identifying packed/UPX-compressed benign binaries (`upx -d` + entropy check)
+200. End-to-end Purple Team Capstone: chain Scenario 01/02/08/10 -> detect all 4 stages in Wazuh -> write full RCA
+
 ---
 
 To claim one: open an issue titled `scenario: NN - name`, reference this

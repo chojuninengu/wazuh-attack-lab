@@ -83,7 +83,7 @@ Then follow each scenario's `README.md` for copy-pasteable attack commands, expe
 | 10 | [Linux SUID Privilege Escalation](scenarios/10-suid-privesc/README.md) | `192.168.56.29` | `auditd` `80790` + rule `100600` (lvl 13) | ⚪ Unverified |
 | 71 | [Defender Stack (EICAR + YARA-X)](defender-stack/README.md) | `192.168.56.30` | FIM + YARA-X `v1.25.0` + Quarantine (`100200` lvl 15) | 🟢 Verified |
 
-See [docs/scenario-index.md](docs/scenario-index.md) for the full 100-scenario catalog and [LEARNING_PATH.md](LEARNING_PATH.md) for a guided curriculum.
+See [docs/scenario-index.md](docs/scenario-index.md) for the full 200-scenario catalog and [LEARNING_PATH.md](LEARNING_PATH.md) for a guided curriculum.
 
 ---
 
