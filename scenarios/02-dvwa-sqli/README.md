@@ -61,6 +61,9 @@ Visit `http://192.168.56.21` in Kali's browser, log in
 - Wazuh's built-in web attack rule **31103** (`SQL injection attempt.`,
   level 7, `sql_injection` / `web,accesslog,attack` groups, MITRE `T1190`)
   fires when `sqlmap` or manual SQLi payloads hit the access log.
+- To escalate successful (`HTTP 200`) or automated burst SQLi to **High
+  severity (level 12+)**, install `wazuh-rules/sqli-high-severity.xml`
+  (rules **100300** level 12 and **100301** level 13) on `wazuh-manager`.
 - If nothing fires: this usually means the access log isn't being
   shipped yet, not that the attack failed — check `ossec.conf` on the
   target first. This is a common and useful early lesson in log source

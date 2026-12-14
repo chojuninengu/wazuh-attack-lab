@@ -1,0 +1,30 @@
+<!--
+  Custom rules: escalate SQL injection detections to High severity (level 12+).
+  Built-in rules 31103 (level 7) and 31106 (level 6) are Medium by default.
+
+  Install: copy into /var/ossec/etc/rules/sqli-high-severity.xml on the
+  Wazuh manager (or append to local_rules.xml), then restart wazuh-manager.
+-->
+<group name="local,web,accesslog,attack,sql_injection,">
+
+  <rule id="100300" level="12">
+    <if_sid>31103</if_sid>
+    <id>^200</id>
+    <description>High-severity SQL injection: SQLi payload returned HTTP 200</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>pci_dss_6.5.1,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <rule id="100301" level="13" frequency="10" timeframe="60">
+    <if_matched_sid>31103</if_matched_sid>
+    <same_source_ip />
+    <description>Automated SQL injection attack: 10+ SQLi payloads in 60s from same source</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+    <group>pci_dss_6.5.1,pci_dss_11.4,gdpr_IV_35.7.d,</group>
+  </rule>
+
+</group>
