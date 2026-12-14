@@ -1,0 +1,17 @@
+# -*- mode: ruby -*-
+# Hardened "defender" target — joins the lab network at .30
+# This is the machine with the full free-tier EDR stack: ClamAV, YARA,
+# Suricata, Wazuh FIM + active response.
+
+Vagrant.configure("2") do |config|
+  config.vm.define "defender" do |d|
+    d.vm.box = "generic/ubuntu2204"
+    d.vm.hostname = "defender-target"
+    d.vm.network "private_network", ip: "192.168.56.30"
+    d.vm.provider "virtualbox" do |vb|
+      vb.memory = 2048
+      vb.cpus = 2
+      vb.name = "lab-defender"
+    end
+  end
+end

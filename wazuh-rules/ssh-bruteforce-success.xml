@@ -1,0 +1,27 @@
+<!--
+  Custom rule: flags a successful SSH login that follows multiple failed
+  attempts from the same source within a short window — i.e. a brute
+  force that succeeded, not just noisy failed attempts.
+
+  Install: copy into /var/ossec/etc/rules/local_rules.xml on the Wazuh
+  manager (or append within your existing <group> there), then:
+    systemctl restart wazuh-manager
+-->
+<group name="local,syslog,sshd,">
+
+  <rule id="100100" level="12">
+    <if_matched_sid>5712</if_matched_sid>
+    <same_source_ip />
+    <description>SSH brute force attempt detected (multiple auth failures)</description>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <rule id="100101" level="15">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>100100</if_matched_sid>
+    <same_source_ip />
+    <description>SSH brute force SUCCEEDED: valid login after repeated failures from same source</description>
+    <group>authentication_success,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+
+</group>

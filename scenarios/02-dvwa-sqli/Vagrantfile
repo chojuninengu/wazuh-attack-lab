@@ -1,0 +1,20 @@
+# -*- mode: ruby -*-
+# Target: a small Ubuntu VM running DVWA in Docker — joins the lab network at .21
+
+Vagrant.configure("2") do |config|
+  config.vm.define "dvwa-host" do |d|
+    d.vm.box = "generic/ubuntu2204"
+    d.vm.hostname = "dvwa-target"
+    d.vm.network "private_network", ip: "192.168.56.21"
+    d.vm.provider "virtualbox" do |vb|
+      vb.memory = 2048
+      vb.name = "lab-dvwa-host"
+    end
+    d.vm.provision "shell", inline: <<-SHELL
+      apt-get update
+      apt-get install -y docker.io
+      systemctl enable --now docker
+      docker run -d --name dvwa -p 80:80 vulnerables/web-dvwa
+    SHELL
+  end
+end

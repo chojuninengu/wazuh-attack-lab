@@ -1,0 +1,155 @@
+---
+# Installs the free-tier "EDR" stack: ClamAV, YARA, Suricata, plus Wazuh
+# agent with FIM and active-response wired to the YARA scan script.
+#
+# Usage:
+#   ansible-playbook -i inventory.ini ansible/harden-endpoint.yml \
+#     -e wazuh_manager_ip=192.168.56.5
+
+- name: Harden endpoint with free AV/IDS stack + Wazuh integration
+  hosts: all
+  become: true
+  vars:
+    wazuh_manager_ip: "192.168.56.5"
+
+  tasks:
+    # ---------- ClamAV ----------
+    - name: Install ClamAV
+      apt:
+        name:
+          - clamav
+          - clamav-daemon
+        update_cache: true
+        state: present
+
+    - name: Update ClamAV signatures
+      command: freshclam
+      ignore_errors: true   # may already be running via systemd timer
+
+    - name: Enable clamav-daemon
+      systemd:
+        name: clamav-daemon
+        enabled: true
+        state: started
+
+    # ---------- YARA ----------
+    - name: Install YARA
+      apt:
+        name: yara
+        state: present
+
+    - name: Create YARA rules directory
+      file:
+        path: /opt/yara-rules
+        state: directory
+
+    - name: Copy community YARA rules (populate via submodule before running)
+      copy:
+        src: ../yara-rules/
+        dest: /opt/yara-rules/
+        mode: "0644"
+
+    # ---------- Suricata ----------
+    - name: Install Suricata
+      apt:
+        name: suricata
+        state: present
+
+    - name: Update Suricata ruleset (Emerging Threats Open, free tier)
+      command: suricata-update
+      ignore_errors: true
+
+    - name: Enable and start Suricata
+      systemd:
+        name: suricata
+        enabled: true
+        state: restarted
+
+    # ---------- Wazuh agent ----------
+    - name: Add Wazuh GPG key
+      apt_key:
+        url: https://packages.wazuh.com/key/GPG-KEY-WAZUH
+        state: present
+
+    - name: Add Wazuh repository
+      apt_repository:
+        repo: "deb https://packages.wazuh.com/4.x/apt/ stable main"
+        filename: wazuh
+        state: present
+
+    - name: Install wazuh-agent
+      apt:
+        name: wazuh-agent
+        update_cache: true
+        state: present
+
+    - name: Set manager IP
+      lineinfile:
+        path: /var/ossec/etc/ossec.conf
+        regexp: '<address>.*</address>'
+        line: "    <address>{{ wazuh_manager_ip }}</address>"
+
+    - name: Configure FIM (syscheck) to watch key directories
+      blockinfile:
+        path: /var/ossec/etc/ossec.conf
+        marker: "<!-- {mark} ANSIBLE MANAGED FIM BLOCK -->"
+        insertafter: "<syscheck>"
+        block: |
+          <directories realtime="yes" report_changes="yes">/home,/tmp,/var/www,/etc</directories>
+          <ignore>/home/vagrant/.bash_history</ignore>
+
+    - name: Configure active response to run YARA scan on FIM changes
+      blockinfile:
+        path: /var/ossec/etc/ossec.conf
+        marker: "<!-- {mark} ANSIBLE MANAGED ACTIVE RESPONSE BLOCK -->"
+        insertbefore: "</ossec_config>"
+        block: |
+          <active-response>
+            <disabled>no</disabled>
+            <command>yara-scan</command>
+            <location>local</location>
+            <rules_id>554,550,551</rules_id>
+          </active-response>
+
+    - name: Define the yara-scan active response command
+      blockinfile:
+        path: /var/ossec/etc/ossec.conf
+        marker: "<!-- {mark} ANSIBLE MANAGED COMMAND BLOCK -->"
+        insertbefore: "</ossec_config>"
+        block: |
+          <command>
+            <name>yara-scan</name>
+            <executable>yara-scan.sh</executable>
+            <timeout_allowed>no</timeout_allowed>
+          </command>
+
+    - name: Copy the yara-scan active response script
+      copy:
+        src: ../active-response/yara-scan.sh
+        dest: /var/ossec/active-response/bin/yara-scan.sh
+        mode: "0750"
+        owner: root
+
+    - name: Copy the quarantine script
+      copy:
+        src: ../active-response/quarantine.sh
+        dest: /var/ossec/active-response/bin/quarantine.sh
+        mode: "0750"
+        owner: root
+
+    - name: Add Suricata eve.json as a Wazuh log source
+      blockinfile:
+        path: /var/ossec/etc/ossec.conf
+        marker: "<!-- {mark} ANSIBLE MANAGED SURICATA LOGSOURCE -->"
+        insertbefore: "</ossec_config>"
+        block: |
+          <localfile>
+            <log_format>json</log_format>
+            <location>/var/log/suricata/eve.json</location>
+          </localfile>
+
+    - name: Restart wazuh-agent to apply config
+      systemd:
+        name: wazuh-agent
+        enabled: true
+        state: restarted

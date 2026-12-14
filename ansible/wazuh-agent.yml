@@ -1,0 +1,41 @@
+---
+# Installs and registers the Wazuh agent on a target VM.
+# Usage: ansible-playbook -i inventory.ini ansible/wazuh-agent.yml \
+#          -e wazuh_manager_ip=192.168.56.5
+
+- name: Install Wazuh agent
+  hosts: all
+  become: true
+  vars:
+    wazuh_manager_ip: "192.168.56.5"   # override with -e if using your own manager
+    wazuh_agent_version: "4.9"
+
+  tasks:
+    - name: Add Wazuh GPG key
+      apt_key:
+        url: https://packages.wazuh.com/key/GPG-KEY-WAZUH
+        state: present
+
+    - name: Add Wazuh repository
+      apt_repository:
+        repo: "deb https://packages.wazuh.com/4.x/apt/ stable main"
+        state: present
+        filename: wazuh
+
+    - name: Install wazuh-agent
+      apt:
+        name: wazuh-agent
+        update_cache: true
+        state: present
+
+    - name: Set manager IP in ossec.conf
+      lineinfile:
+        path: /var/ossec/etc/ossec.conf
+        regexp: '<address>.*</address>'
+        line: "    <address>{{ wazuh_manager_ip }}</address>"
+
+    - name: Enable and start wazuh-agent
+      systemd:
+        name: wazuh-agent
+        enabled: true
+        state: restarted

@@ -1,0 +1,17 @@
+<!--
+  Fires when active-responses.log records a QUARANTINE_ACTION line from
+  defender-stack/active-response/quarantine.sh.
+
+  Install: copy into /var/ossec/etc/rules/local_rules.xml on the Wazuh
+  manager, then `systemctl restart wazuh-manager`.
+-->
+<group name="local,yara,malware,">
+
+  <rule id="100200" level="15">
+    <decoded_as>json</decoded_as>
+    <match>QUARANTINE_ACTION</match>
+    <description>YARA match: file automatically quarantined</description>
+    <group>malware_detected,gdpr_IV_35.7.d,</group>
+  </rule>
+
+</group>

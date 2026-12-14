@@ -1,0 +1,45 @@
+---
+# Lightweight Wazuh manager via Docker, for people without an existing
+# Helm/K8s Wazuh deployment. Uses the official wazuh-docker single-node
+# compose stack.
+
+- name: Stand up Wazuh manager (Docker single-node)
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Install prerequisites
+      apt:
+        name:
+          - docker.io
+          - docker-compose
+          - git
+        update_cache: true
+        state: present
+
+    - name: Enable docker
+      systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Clone wazuh-docker single-node stack
+      git:
+        repo: https://github.com/wazuh/wazuh-docker.git
+        dest: /opt/wazuh-docker
+        version: v4.9.0
+        depth: 1
+
+    - name: Generate certificates
+      command: docker-compose -f generate-indexer-certs.yml run --rm generator
+      args:
+        chdir: /opt/wazuh-docker/single-node
+
+    - name: Start Wazuh stack
+      command: docker-compose up -d
+      args:
+        chdir: /opt/wazuh-docker/single-node
+
+    - name: Note dashboard access
+      debug:
+        msg: "Wazuh dashboard will be at https://192.168.56.5:443 (default user: admin)"
