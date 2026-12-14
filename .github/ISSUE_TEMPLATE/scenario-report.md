@@ -26,5 +26,5 @@ verification: confirm which Wazuh rule ID fired and how you checked.)
 
 **Anything in AGENTS.md's guardrails section this touches?**
 (e.g. does the fix require anything outside vulnerable-by-design
-software or the isolated network — if so, flag it here rather than
+software or the isolated network - if so, flag it here rather than
 quietly changing it)

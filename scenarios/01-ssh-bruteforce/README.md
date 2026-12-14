@@ -1,6 +1,6 @@
 # Scenario 01: SSH Brute-Force
 
-**MITRE ATT&CK technique:** T1110 — Brute Force (Credential Access)
+**MITRE ATT&CK technique:** T1110 - Brute Force (Credential Access)
 **Target:** Metasploitable2 (intentionally weak SSH creds)
 **Difficulty:** beginner
 
@@ -24,7 +24,7 @@ vagrant ssh metasploitable2 -c "sudo systemctl status wazuh-agent"
 
 ## Attack walkthrough (from Kali)
 
-1. **Recon** — confirm SSH is open:
+1. **Recon** - confirm SSH is open:
    ```bash
    nmap -p22 -sV 192.168.56.20
    ```
@@ -34,7 +34,7 @@ vagrant ssh metasploitable2 -c "sudo systemctl status wazuh-agent"
    22/tcp open  ssh     OpenSSH 8.9p1 Ubuntu 3ubuntu0.6 (Ubuntu Linux; protocol 2.0)
    ```
 
-2. **Prepare wordlist** — extract `rockyou.txt` if it is still compressed, or build a fast 10-line list for quick testing:
+2. **Prepare wordlist** - extract `rockyou.txt` if it is still compressed, or build a fast 10-line list for quick testing:
    ```bash
    # Extract rockyou.txt once (if rockyou.txt.gz is present)
    [ -f /usr/share/wordlists/rockyou.txt ] || sudo gunzip -k /usr/share/wordlists/rockyou.txt.gz
@@ -68,7 +68,7 @@ vagrant ssh metasploitable2 -c "sudo systemctl status wazuh-agent"
   - **5760** (`sshd: authentication failed.`, level 5) and **5503** (`PAM: User login failed.`, level 5) on each failed attempt.
   - **5712** (`sshd: Multiple authentication failures`, `authentication_failures` group) once Hydra triggers repeated failures in a short window.
   - **5715** (`sshd: authentication success.`, level 3) and **5501** (`PAM: Login session opened.`, level 3) when Hydra/SSH logs in as `msfadmin`.
-- A **successful** login immediately after many failures is the real signal of compromise — see `wazuh-rules/ssh-bruteforce-success.xml` for custom correlation rules (**100100** / **100101**, level 15) that alert specifically on that pattern.
+- A **successful** login immediately after many failures is the real signal of compromise - see `wazuh-rules/ssh-bruteforce-success.xml` for custom correlation rules (**100100** / **100101**, level 15) that alert specifically on that pattern.
 - Check the alerts in the dashboard (`https://192.168.56.5:443`): **Threat Hunting / Security Events** → filter `rule.groups: authentication_failed` or `agent.name: msf2-target`.
 
 ## Cleanup

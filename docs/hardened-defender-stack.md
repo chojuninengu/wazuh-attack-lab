@@ -51,7 +51,7 @@ ansible-playbook -i inventory.ini ansible/harden-endpoint.yml \
 This provisions a VM at `192.168.56.30` with ClamAV, YARA, Suricata, and
 Wazuh's FIM + active response wiring already configured. Point your
 attack scenarios (from `scenarios/`) at this machine instead of a bare
-Metasploitable/DVWA box to see the *defended* side of the same attacks —
+Metasploitable/DVWA box to see the *defended* side of the same attacks -
 e.g. drop an EICAR file or run scenario 44's toy encryptor against it and
 watch the full detection → quarantine chain fire.
 
@@ -70,9 +70,9 @@ git submodule add https://github.com/Yara-Rules/rules.git yara-rules/community
 
 ## Tuning expectations
 
-Out of the box this will be noisy — FIM + YARA scanning everything that
+Out of the box this will be noisy - FIM + YARA scanning everything that
 changes will flag plenty of benign activity (package manager updates,
 log rotation). Budget time for writing `<ignore>` paths in `syscheck`
 config and allowlisting known-good hashes. This tuning process is itself
-one of the most realistic and valuable parts of the exercise — it's what
+one of the most realistic and valuable parts of the exercise - it's what
 real detection engineers spend most of their time doing.

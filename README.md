@@ -11,7 +11,7 @@ don't own.**
 ## Why this exists
 
 Most "learn to hack" resources either stop at "here's how to exploit X" or
-stop at "here's how to write a SIEM rule" — they rarely close the loop. This
+stop at "here's how to write a SIEM rule" - they rarely close the loop. This
 repo is the loop: attack a real (but sandboxed) vulnerability, confirm Wazuh
 actually caught it, and read the rule that caught it.
 
@@ -29,10 +29,10 @@ actually caught it, and read the rule that caught it.
 └─────────────────────────────────────────────────┘
 ```
 
-- **Kali** — attacker box (nmap, Metasploit, Burp Suite, sqlmap, etc.)
-- **Target VMs** — one per scenario: Metasploitable2/3, DVWA, Juice Shop,
+- **Kali** - attacker box (nmap, Metasploit, Burp Suite, sqlmap, etc.)
+- **Target VMs** - one per scenario: Metasploitable2/3, DVWA, Juice Shop,
   Vulhub containers (reproducing specific CVEs in a sandboxed, disposable way)
-- **Wazuh Manager** — you likely already have a Helm/K8s deployment of this;
+- **Wazuh Manager** - you likely already have a Helm/K8s deployment of this;
   a lightweight Docker-based manager is also provided for a pure-VirtualBox
   setup (`ansible/wazuh-manager.yml`)
 
@@ -47,16 +47,16 @@ cd wazuh-attack-lab
 vagrant up kali wazuh-manager
 cd scenarios/01-ssh-bruteforce
 vagrant up
-ansible-playbook -i inventory.ini ../../ansible/site.yml
+ansible-playbook -i inventory.ini ../../ansible/wazuh-agent.yml -e wazuh_manager_ip=192.168.56.5
 ```
 
 Then open each scenario's `README.md` for the attack walkthrough.
 
 ## Scenario index
 
-The full catalog — 100 outlined scenarios across web, network, AD,
+The full catalog - 100 outlined scenarios across web, network, AD,
 privesc, detection engineering, malware analysis, binary exploitation,
-forensics, mobile, and cloud — lives in `docs/scenario-index.md`. Not all
+forensics, mobile, and cloud - lives in `docs/scenario-index.md`. Not all
 100 are built yet; each entry is either `[built]` (a complete folder
 under `scenarios/`) or an open idea ready to be claimed.
 
@@ -83,10 +83,10 @@ pointer to the same file for Claude Code's legacy lookup.
 1. **Isolated network only.** Host-only or internal VirtualBox network,
    never bridged.
 2. **Vulnerable-by-design targets only.** Metasploitable, DVWA, Juice Shop,
-   Vulhub (reproduces specific CVEs in disposable containers) — never live
+   Vulhub (reproduces specific CVEs in disposable containers) - never live
    malware samples or real-world C2 frameworks pulled from the wild.
 3. **Every scenario must produce a Wazuh detection.** If an attack doesn't
-   generate a log Wazuh can alert on, the scenario isn't done — add the
+   generate a log Wazuh can alert on, the scenario isn't done - add the
    missing log source or custom decoder/rule.
 
 ## Contributing

@@ -43,7 +43,7 @@ Step-by-step, with actual commands (nmap, sqlmap, msfconsole, curl, Burp).
 - [ ] Runs entirely on the isolated host-only network (no public IPs, no
       internet-facing listeners)
 - [ ] Target is vulnerable-by-design (Metasploitable, DVWA, Juice Shop,
-      bWAPP, Vulhub, or an equivalent intentionally-vulnerable project) —
+      bWAPP, Vulhub, or an equivalent intentionally-vulnerable project) -
       not a live malware sample, leaked exploit kit, or real-world C2 panel
 - [ ] Produces at least one Wazuh alert; the rule ID and expected log
       source are documented
@@ -51,8 +51,8 @@ Step-by-step, with actual commands (nmap, sqlmap, msfconsole, curl, Burp).
 
 ## Good sources for new scenario ideas
 
-- Vulhub (https://github.com/vulhub/vulhub) — huge catalog of dockerized
+- Vulhub (https://github.com/vulhub/vulhub) - huge catalog of dockerized
   real CVEs, MIT licensed, easy to adapt
-- MITRE ATT&CK matrix — pick an underused technique and find a safe way
+- MITRE ATT&CK matrix - pick an underused technique and find a safe way
   to reproduce it
-- OWASP Top 10 — each category maps to a DVWA/Juice Shop/bWAPP module
+- OWASP Top 10 - each category maps to a DVWA/Juice Shop/bWAPP module

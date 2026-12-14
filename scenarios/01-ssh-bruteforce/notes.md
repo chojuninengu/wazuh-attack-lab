@@ -1,6 +1,6 @@
 # Scenario 01 Notes
 
-## 2026-12-14 — Replaced `rapid7/metasploitable2` with `generic/ubuntu2204`
+## 2026-12-14 - Replaced `rapid7/metasploitable2` with `generic/ubuntu2204`
 
 - **Symptom:** `vagrant up` failed with `404 Not Found` for `https://vagrantcloud.com/rapid7/metasploitable2`.
 - **Root cause:** Rapid7 never published an official Metasploitable 2 Vagrant box on Vagrant Cloud (only a standalone Ubuntu 8.04 VMDK/ZIP), and community boxes have been removed. Additionally, an Ubuntu 8.04 guest cannot run `ansible/wazuh-agent.yml` (`python3`, `systemd`, and `wazuh-agent` 4.14).
