@@ -11,7 +11,7 @@ kits.
 
 ## Web application (OWASP Top 10 coverage)
 
-1. `[built]` SQL injection — DVWA low security
+1. 🟢 `[built]` SQL injection — DVWA low security
 2. Stored XSS — DVWA / Juice Shop
 3. Reflected XSS — bWAPP
 4. CSRF — DVWA password change form
@@ -52,7 +52,7 @@ kits.
 
 ## Network service exploitation
 
-36. `[built]` SSH brute-force — Metasploitable2
+36. 🟢 `[built]` SSH brute-force — Metasploitable2
 37. SMB / EternalBlue-class (MS17-010) — Metasploitable2 or Windows eval VM
 38. FTP anonymous access + backdoor (vsftpd 2.3.4) — Metasploitable2
 39. Telnet weak creds — Metasploitable2
@@ -96,7 +96,7 @@ kits.
 
 69. Atomic Red Team: T1059 (command/scripting interpreter) simulation
 70. Atomic Red Team: T1053 (scheduled task/job) simulation
-71. `[built]` EICAR test file drop → ClamAV + Wazuh FIM detection (defender-stack)
+71. 🟢 `[built]` EICAR test file drop → ClamAV + Wazuh FIM detection (defender-stack)
 72. Simulated ransomware *behavior* via a toy self-written encryptor
     (mass file-rename + entropy spike) to tune FIM/YARA detection —
     not a reproduction of any real ransomware family

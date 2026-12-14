@@ -8,9 +8,14 @@
 <group name="local,yara,malware,">
 
   <rule id="100200" level="15">
-    <decoded_as>json</decoded_as>
     <match>QUARANTINE_ACTION</match>
-    <description>YARA match: file automatically quarantined</description>
+    <description>YARA-X match: file automatically quarantined</description>
+    <group>malware_detected,gdpr_IV_35.7.d,</group>
+  </rule>
+
+  <rule id="100201" level="14">
+    <match>YARA_FULL_SCAN_MATCH</match>
+    <description>YARA-X full-machine scan detected matching file</description>
     <group>malware_detected,gdpr_IV_35.7.d,</group>
   </rule>
 

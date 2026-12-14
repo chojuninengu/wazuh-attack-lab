@@ -32,22 +32,45 @@
         enabled: true
         state: started
 
-    # ---------- YARA ----------
-    - name: Install YARA
+    # ---------- YARA-X ----------
+    - name: Install jq and curl
       apt:
-        name: yara
+        name:
+          - jq
+          - curl
         state: present
+
+    - name: Download and install YARA-X (yr v1.25.0)
+      shell: |
+        curl -fsSL https://github.com/VirusTotal/yara-x/releases/download/v1.25.0/yara-x-v1.25.0-x86_64-unknown-linux-gnu.tar.gz \
+          | tar -xz -C /usr/local/bin yr
+        chmod 0755 /usr/local/bin/yr
+      args:
+        creates: /usr/local/bin/yr
 
     - name: Create YARA rules directory
       file:
         path: /opt/yara-rules
         state: directory
 
-    - name: Copy community YARA rules (populate via submodule before running)
+    - name: Copy YARA rules
       copy:
         src: ../yara-rules/
         dest: /opt/yara-rules/
         mode: "0644"
+
+    - name: Install full-machine YARA-X scan script
+      copy:
+        src: ../active-response/yara-x-full-scan.sh
+        dest: /usr/local/bin/yara-x-full-scan.sh
+        mode: "0755"
+        owner: root
+
+    - name: Schedule daily full-machine YARA-X scan
+      copy:
+        dest: /etc/cron.d/yara-x-full-scan
+        mode: "0644"
+        content: "0 2 * * * root /usr/local/bin/yara-x-full-scan.sh\n"
 
     # ---------- Suricata ----------
     - name: Install Suricata
@@ -137,7 +160,7 @@
         mode: "0750"
         owner: root
 
-    - name: Add Suricata eve.json as a Wazuh log source
+    - name: Add Suricata eve.json and YARA-X full-scan log as Wazuh log sources
       blockinfile:
         path: /var/ossec/etc/ossec.conf
         marker: "<!-- {mark} ANSIBLE MANAGED SURICATA LOGSOURCE -->"
@@ -147,6 +170,16 @@
             <log_format>json</log_format>
             <location>/var/log/suricata/eve.json</location>
           </localfile>
+          <localfile>
+            <log_format>syslog</log_format>
+            <location>/var/log/yara-x-scan.log</location>
+          </localfile>
+
+    - name: Ensure YARA-X full-scan log exists before starting wazuh-agent
+      file:
+        path: /var/log/yara-x-scan.log
+        state: touch
+        mode: "0644"
 
     - name: Restart wazuh-agent to apply config
       systemd:
